@@ -25,5 +25,6 @@ jobs:
   release:
     uses: nicxe/.github/.github/workflows/reusable-release.yml@main
     with:
-      node_version: "22"
+      node_version: "26.15.0"
+      npm_registry_url: ""  # Use the public npm registry without package credentials.
     secrets: inherit
