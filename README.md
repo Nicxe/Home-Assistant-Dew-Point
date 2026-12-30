@@ -204,6 +204,8 @@ To download diagnostics, open **Settings > Devices & services > Dew Point**, ope
 
 The diagnostics file includes the config-entry schema version, Dew Point settings, source entity IDs, source status, device classes, and units. It deliberately excludes source readings and full state attributes. Common secret fields are redacted. Review any diagnostic file before sharing it, because entity IDs and helper names can still describe your installation.
 
+Starting with Home Assistant 2027.1, the repair details in a diagnostics download hide the helper name, source entity ID and entry ID in the issue data and placeholders. Issue IDs and the separate helper configuration remain visible. The Repairs screen still shows which source needs attention.
+
 ## State attributes and Recorder compatibility
 
 New dashboards and automations should use the dedicated entities instead of copying changing source measurements from dew-point attributes.

@@ -8,11 +8,6 @@ import math
 from typing import Any, cast
 
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.components.weather import (
-    ATTR_WEATHER_HUMIDITY,
-    ATTR_WEATHER_TEMPERATURE,
-    ATTR_WEATHER_TEMPERATURE_UNIT,
-)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
@@ -49,6 +44,7 @@ from homeassistant.util.unit_conversion import TemperatureConverter
 import voluptuous as vol
 
 from .calculation import MAX_WATER_TEMPERATURE_C, MIN_BUCK_TEMPERATURE_C
+from .compat import WeatherEntityCapabilityAttribute, WeatherEntityStateAttribute
 from .const import (
     CONF_CONDENSATION_THRESHOLD,
     CONF_HUMIDITY_SENSOR,
@@ -318,10 +314,12 @@ def _validate_weather_source(handler: SchemaCommonFlowHandler, source: str) -> s
         return entity_id
 
     temperature = _finite_value(
-        state.attributes.get(ATTR_WEATHER_TEMPERATURE), error_key
+        state.attributes.get(WeatherEntityStateAttribute.TEMPERATURE), error_key
     )
-    unit = state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT)
-    humidity = _finite_value(state.attributes.get(ATTR_WEATHER_HUMIDITY), error_key)
+    unit = state.attributes.get(WeatherEntityCapabilityAttribute.TEMPERATURE_UNIT)
+    humidity = _finite_value(
+        state.attributes.get(WeatherEntityStateAttribute.HUMIDITY), error_key
+    )
     if unit not in TemperatureConverter.VALID_UNITS or not 0 <= humidity <= 100:
         raise SchemaFlowError(error_key)
     try:
