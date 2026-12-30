@@ -9,11 +9,6 @@ import logging
 import math
 
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.components.weather import (
-    ATTR_WEATHER_HUMIDITY,
-    ATTR_WEATHER_TEMPERATURE,
-    ATTR_WEATHER_TEMPERATURE_UNIT,
-)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
@@ -36,6 +31,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .calculation import MoistAirProperties, calculate_moist_air_properties
+from .compat import WeatherEntityCapabilityAttribute, WeatherEntityStateAttribute
 from .const import (
     CONF_CONDENSATION_THRESHOLD,
     CONF_DECIMAL_PLACES,
@@ -292,9 +288,11 @@ class DewPointRuntime:
             return unavailable, unavailable
 
         native_temperature = _finite_float(
-            state.attributes.get(ATTR_WEATHER_TEMPERATURE)
+            state.attributes.get(WeatherEntityStateAttribute.TEMPERATURE)
         )
-        temperature_unit = state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT)
+        temperature_unit = state.attributes.get(
+            WeatherEntityCapabilityAttribute.TEMPERATURE_UNIT
+        )
         if (
             native_temperature is None
             or temperature_unit not in TemperatureConverter.VALID_UNITS
@@ -321,7 +319,9 @@ class DewPointRuntime:
                     else SourceReading(SourceStatus.INCOMPATIBLE)
                 )
 
-        humidity_value = _finite_float(state.attributes.get(ATTR_WEATHER_HUMIDITY))
+        humidity_value = _finite_float(
+            state.attributes.get(WeatherEntityStateAttribute.HUMIDITY)
+        )
         humidity = (
             SourceReading(
                 SourceStatus.OK,

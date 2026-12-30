@@ -7,11 +7,6 @@ import math
 from typing import Any
 
 from homeassistant.components import websocket_api
-from homeassistant.components.weather import (
-    ATTR_WEATHER_HUMIDITY,
-    ATTR_WEATHER_TEMPERATURE,
-    ATTR_WEATHER_TEMPERATURE_UNIT,
-)
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
     PERCENTAGE,
@@ -32,6 +27,7 @@ from homeassistant.util.unit_conversion import TemperatureConverter
 import voluptuous as vol
 
 from .calculation import calculate_moist_air_properties
+from .compat import WeatherEntityCapabilityAttribute, WeatherEntityStateAttribute
 from .const import (
     CONF_CONDENSATION_THRESHOLD,
     CONF_HUMIDITY_SENSOR,
@@ -295,9 +291,13 @@ class DewPointPreview:
         state = self.hass.states.get(entity_id)
         if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
             return None, None
-        temperature = _finite_float(state.attributes.get(ATTR_WEATHER_TEMPERATURE))
-        unit = state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT)
-        humidity = _finite_float(state.attributes.get(ATTR_WEATHER_HUMIDITY))
+        temperature = _finite_float(
+            state.attributes.get(WeatherEntityStateAttribute.TEMPERATURE)
+        )
+        unit = state.attributes.get(WeatherEntityCapabilityAttribute.TEMPERATURE_UNIT)
+        humidity = _finite_float(
+            state.attributes.get(WeatherEntityStateAttribute.HUMIDITY)
+        )
         if temperature is None or unit not in TemperatureConverter.VALID_UNITS:
             temperature_c = None
         else:

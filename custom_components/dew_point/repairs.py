@@ -8,11 +8,6 @@ from typing import Any
 
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.components.weather import (
-    ATTR_WEATHER_HUMIDITY,
-    ATTR_WEATHER_TEMPERATURE,
-    ATTR_WEATHER_TEMPERATURE_UNIT,
-)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
@@ -31,6 +26,7 @@ from homeassistant.util.unit_conversion import TemperatureConverter
 import voluptuous as vol
 
 from .calculation import MAX_WATER_TEMPERATURE_C, MIN_BUCK_TEMPERATURE_C
+from .compat import WeatherEntityCapabilityAttribute, WeatherEntityStateAttribute
 from .const import (
     CONF_HUMIDITY_SENSOR,
     CONF_SURFACE_TEMPERATURE_SENSOR,
@@ -172,9 +168,13 @@ def _replacement_error(
             return "replacement_incompatible"
         if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
             return None
-        temperature = _finite_float(state.attributes.get(ATTR_WEATHER_TEMPERATURE))
-        humidity = _finite_float(state.attributes.get(ATTR_WEATHER_HUMIDITY))
-        unit = state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT)
+        temperature = _finite_float(
+            state.attributes.get(WeatherEntityStateAttribute.TEMPERATURE)
+        )
+        humidity = _finite_float(
+            state.attributes.get(WeatherEntityStateAttribute.HUMIDITY)
+        )
+        unit = state.attributes.get(WeatherEntityCapabilityAttribute.TEMPERATURE_UNIT)
         if (
             temperature is None
             or humidity is None

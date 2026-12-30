@@ -55,6 +55,10 @@ _TO_REDACT = {
     "token",
 }
 
+# Core 2027.1+ exports persistent Repairs separately from the entry payload.
+# Keep the live issue intact so the user can still select a replacement.
+ISSUE_KEYS_TO_REDACT = _TO_REDACT | {"entity_id", "helper_name", "entry_id"}
+
 
 def _effective_configuration(entry: ConfigEntry) -> dict[str, Any]:
     """Return only settings owned by this integration."""
